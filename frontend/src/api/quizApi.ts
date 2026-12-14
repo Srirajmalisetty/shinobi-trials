@@ -1,3 +1,9 @@
+/**
+ * Directory: frontend/src/api/
+ * Defines: quizApi and QuizStartResponse — quiz listing, detail loading, and timed session initiation.
+ * Calls: api/client.ts -> backend QuizController (/api/quizzes, /api/quizzes/:id, /api/quizzes/:id/start, /api/quizzes/slug/:slug).
+ * Called by: QuizListPage.tsx, QuizAttemptPage.tsx.
+ */
 import { apiClient } from './client';
 import { Quiz, QuizDetail, NinjaRank } from '../types/quiz';
 
@@ -49,7 +55,7 @@ export const quizApi = {
    * Get quizzes filtered by ninja difficulty rank
    */
   getQuizzesByRank: (rank: NinjaRank): Promise<Quiz[]> => {
-    return apiClient<Quiz[]>(`/api/quizzes/by-rank/${rank}`);
+    return apiClient<Quiz[]>(`/api/quizzes?rank=${rank}`);
   },
 };
 

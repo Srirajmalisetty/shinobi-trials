@@ -1,4 +1,10 @@
-import React, { useEffect, useState } from 'react';
+/**
+ * Directory: frontend/src/pages/
+ * Defines: QuizAttemptPage — interactive exam runner with transition video, ChakraTimer, question navigation, and answer submission.
+ * Calls: api/quizApi.ts (getQuizById, startQuizSession), api/submissionApi.ts (submitQuiz), context/AuthContext.tsx, hooks/useSoundEffect.ts.
+ * Route: /quiz/:quizId and /attempt/:id (App.tsx).
+ */
+import React, { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { quizApi } from '../api/quizApi';
 import { submissionApi } from '../api/submissionApi';
@@ -33,7 +39,7 @@ export const QuizAttemptPage: React.FC = () => {
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
-  const [startTime] = useState<number>(Date.now());
+  const startTimeRef = useRef<number>(Date.now());
 
   // Energy wipe transition state
   const [energyWipeActive, setEnergyWipeActive] = useState<boolean>(false);
@@ -56,6 +62,7 @@ export const QuizAttemptPage: React.FC = () => {
           setAttemptId(sessionData.attemptId);
           setServerExpiresAt(sessionData.expiresAt);
         }
+        startTimeRef.current = Date.now();
         setLoading(false);
       })
       .catch((err) => {
@@ -73,16 +80,7 @@ export const QuizAttemptPage: React.FC = () => {
   }, [user]);
 
   const handleSelectOption = (questionId: number, option: string) => {
-    const q = quiz?.questions.find((item) => item.id === questionId);
-    if (q && q.correctAnswer) {
-      if (q.correctAnswer.trim().toLowerCase() === option.trim().toLowerCase()) {
-        playSound('correct');
-      } else {
-        playSound('wrong');
-      }
-    } else {
-      playSound('click');
-    }
+    playSound('click');
 
     setAnswers((prev) => ({
       ...prev,
@@ -99,14 +97,14 @@ export const QuizAttemptPage: React.FC = () => {
 
   const handleTimeUp = () => {
     playSound('wrong');
-    alert('⏱️ Shinobi Chakra Time Expired! Your examination scroll is being sealed now.');
+    setError('Shinobi Chakra Time Expired! Sealing your examination scroll now.');
     handleSubmit();
   };
 
   const handleSubmit = async () => {
     if (!quiz || submitting) return;
     if (!studentName.trim()) {
-      alert('Please state your Shinobi Candidate Name before submitting your scroll.');
+      setError('Please state your Shinobi Candidate Name before submitting your scroll.');
       return;
     }
 
@@ -114,7 +112,7 @@ export const QuizAttemptPage: React.FC = () => {
     setError(null);
     playSound('submit');
 
-    const timeSpentSeconds = Math.round((Date.now() - startTime) / 1000);
+    const timeSpentSeconds = Math.round((Date.now() - startTimeRef.current) / 1000);
 
     const submissionPayload = {
       quizId: quiz.id,

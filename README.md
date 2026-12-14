@@ -9,7 +9,7 @@
 **Shinobi Trials** is a full-stack, anime-inspired quiz and examination ecosystem built for aspiring ninja candidates. Blending the lore and hierarchy of the Hidden Leaf Academy with modern technology certifications, candidates prove their mastery across cutting-edge frontiers including **Artificial Intelligence**, **LLM Architectures**, **Global Current Affairs**, **General Lore**, and **Shinobi Business Strategy**.
 
 Unlike conventional static quiz apps, Shinobi Trials provides an immersive, gamified certification journey:
-- **Dynamic AI Question Scrolls**: Every time an exam is initiated, the platform leverages the **Google Gemini API** (`gemini-3.6-flash`) to generate fresh, non-repetitive questions distributed across multiple-choice, true/false, and open-ended short-answer formats tailored to the selected ninja difficulty rank.
+- **Dynamic AI Question Scrolls**: Every time an exam is initiated, the platform leverages the **Google Gemini API** (`gemini-2.5-flash`) to generate fresh, non-repetitive questions distributed across multiple-choice, true/false, and open-ended short-answer formats tailored to the selected ninja difficulty rank.
 - **Automated AI Sensei Evaluation**: Open-ended answers are not just matched against static strings—an intelligent AI grading engine evaluates conceptual understanding against strict academy rubrics, providing partial credit and personalized tactical feedback.
 - **Rank Promotion & Chakra Economy**: Candidates who score above the passing threshold are promoted through the ninja ranks (from **D-Rank Genin** up to **S-Rank Hokage Protocol**) and earn **Chakra Ryo** currency reflected on their personal Shinobi ID card.
 - **Cryptographically Verifiable Diplomas**: Successful ninjas are awarded official diplomas sealed by the Hokage, complete with **Apache PDFBox** scroll generation and **ZXing QR codes** for instant public verification.
@@ -53,7 +53,7 @@ Unlike conventional static quiz apps, Shinobi Trials provides an immersive, gami
    - Implemented dynamic route parameters (`:quizId`, `:submissionId`, `:certId`) with live backend data fetching (zero hardcoded mock data).
 
 4. **Dynamic AI Question Generation via Google Gemini**:
-   - Integrated Google Gemini API (`gemini-3.6-flash`) using a dedicated `GeminiClient` and `QuestionGenerationService`.
+   - Integrated Google Gemini API (`gemini-2.5-flash`) using a dedicated `GeminiClient` and `QuestionGenerationService`.
    - Prompts inject topic, ninja rank difficulty, and format distribution (MCQ, True/False, Short Answer) with strict JSON output mode.
    - Dynamic questions are saved to the database with `is_dynamic = true`, and every attempt is audited in `question_generation_logs`.
    - Zero-downtime fallback: if API access times out or fails, static academy questions are served with zero interruption to the candidate.
@@ -84,7 +84,7 @@ Unlike conventional static quiz apps, Shinobi Trials provides an immersive, gami
 | **UI Library** | **React 18 & Vite 5** | Single Page Application (SPA), lightning-fast HMR dev server |
 | **Styling** | **HTML5 & CSS3 / Tailwind CSS** | Semantic markup, anime aesthetic color palettes, glassmorphism HUDs |
 | **Database** | **PostgreSQL 16 (SQL)** | Relational database, foreign key constraints, Flyway schema versioning (V1–V8) |
-| **AI Integration** | **Google Gemini REST API** | Dynamic question generation (`gemini-3.6-flash`) and AI Sensei rubric grading |
+| **AI Integration** | **Google Gemini REST API** | Dynamic question generation (`gemini-2.5-flash`) and AI Sensei rubric grading |
 | **Document Generation** | **Apache PDFBox 3.x** | Server-side programmatic PDF diploma rendering |
 | **Barcodes** | **ZXing ("Zebra Crossing")** | 2D QR code generation for certificate public verification |
 | **DevOps & Containers** | **Docker & Docker Compose** | Multi-stage container builds, orchestration, and isolated runtime environments |
@@ -142,95 +142,81 @@ shinobi-trials/
 
 ---
 
-## 🚀 Execution & Run Process
+## 🚀 Execution & Run Process (Manual Execution in VS Code)
 
-You can run the entire platform using either **Docker Compose (Recommended)** or **Native Local Development Mode**.
+You can run the entire platform manually inside **VS Code** (Database -> Backend -> Frontend) or using **Docker Compose**.
 
 ### Prerequisites
-- **Docker Desktop** installed and running (for containerized mode).
-- **Java 17+ JDK** and **Maven** (for local backend development).
-- **Node.js 18+** and **npm** (for local frontend development).
-- **Google Gemini API Key** (optional, for live AI generation — automatic fallback to static DB questions occurs if omitted).
+- **VS Code** with integrated Terminal (`Ctrl + ~`) and optionally **Extension Pack for Java** + **Spring Boot Extension Pack**
+- **Java 17+ JDK** (ensure `JAVA_HOME` is set) and **Apache Maven** (`mvn`)
+- **Node.js 18+** and **npm**
+- **PostgreSQL 16** (local PostgreSQL service or Docker container)
+- **Google Gemini API Key** (optional — if omitted, the backend automatically falls back to static DB questions and fuzzy rubric grading)
 
 ---
 
-### Method 1: Run with Docker Compose (Recommended)
+### Method 1: Manual Execution in VS Code (End-to-End: Frontend → Backend → Database)
 
-1. **Configure Environment**:
-   Ensure `backend/.env` contains your Gemini API key:
-   ```bash
-   # backend/.env
-   GEMINI_API_KEY=your_actual_gemini_api_key_here
-   GEMINI_API_MODEL=gemini-3.6-flash
-   ```
+Open the `shinobi-trials` folder in VS Code (`File -> Open Folder...`). Use **3 split terminals** in VS Code (`Ctrl + Shift + 5` to split terminal):
 
-2. **Build and Launch All Services**:
-   From the root `shinobi-trials/` directory:
-   ```bash
-   docker compose up --build -d
-   ```
-
-3. **Verify Running Containers**:
-   ```bash
-   docker compose ps
-   ```
-   You should see 3 healthy containers:
-   - `shinobi-postgres` on port `5432`
-   - `shinobi-backend` on port `8080`
-   - `shinobi-frontend` on port `3000`
-
-4. **Access Applications**:
-   - **Frontend App**: [http://localhost:3000](http://localhost:3000) (or dev server at [http://localhost:5173](http://localhost:5173))
-   - **Backend API**: [http://localhost:8080](http://localhost:8080)
-   - **Swagger / OpenAPI Documentation**: [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)
-
----
-
-### Method 2: Run Locally (Dev Mode)
-
-#### Step 1: Start PostgreSQL Database
-Run a PostgreSQL 16 container:
-```bash
-docker run --name shinobi-postgres \
-  -e POSTGRES_DB=shinobitrials \
-  -e POSTGRES_USER=postgres \
-  -e POSTGRES_PASSWORD=postgrespassword \
-  -p 5432:5432 -d postgres:16-alpine
+#### Terminal 1 — Start PostgreSQL 16 Database
+Ensure PostgreSQL is running on port `5432` with database `shinobitrials`, user `postgres`, password `postgrespassword`.
+If using Docker for just the database:
+```powershell
+docker run --name shinobi-postgres -e POSTGRES_DB=shinobitrials -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgrespassword -p 5432:5432 -d postgres:16-alpine
 ```
 
-#### Step 2: Run Backend (Spring Boot)
-1. Navigate to the `backend` directory:
-   ```bash
+#### Terminal 2 — Configure & Run Backend (Spring Boot on Port `8080`)
+1. Navigate to `backend`:
+   ```powershell
    cd backend
    ```
-2. Ensure `backend/.env` exists with your keys:
+2. Verify `backend/.env` (copy from `backend/.env.example` if missing):
    ```ini
-   GEMINI_API_KEY=your_gemini_key
-   GEMINI_API_MODEL=gemini-3.6-flash
+   GEMINI_API_KEY=your_actual_gemini_api_key_here
+   GEMINI_API_MODEL=gemini-2.5-flash
    ```
-3. Compile and launch the application:
-   ```bash
-   # On Windows PowerShell / CMD
+3. Start the Spring Boot server (or click **Run** on `QuizSystemApplication.java` in VS Code Java Explorer):
+   ```powershell
    mvn spring-boot:run
-   # Or with wrapper if configured:
-   ./mvnw spring-boot:run
    ```
-   *Spring Boot will automatically apply Flyway migrations V1 through V8 on startup.*
+   - `DataSourceConfig.java` connects to PostgreSQL on `localhost:5432/shinobitrials`.
+   - Flyway automatically runs migrations `V1` through `V9` (`backend/src/main/resources/db/migration/`).
+   - Backend API is live at `http://localhost:8080` and Swagger UI at `http://localhost:8080/swagger-ui.html`.
 
-#### Step 3: Run Frontend (React + Vite)
-1. Open a new terminal and navigate to `frontend`:
-   ```bash
+#### Terminal 3 — Configure & Run Frontend (React + Vite on Port `5173`)
+1. Navigate to `frontend`:
+   ```powershell
    cd frontend
    ```
-2. Install node dependencies:
-   ```bash
-   npm install
+2. Install dependencies (first time only):
+   ```powershell
+   npm.cmd install
    ```
-3. Start the Vite development server with proxy:
-   ```bash
-   npm run dev -- --host 0.0.0.0
+3. Start the Vite development server:
+   ```powershell
+   npm.cmd run dev
    ```
+   *(On Windows PowerShell, use `npm.cmd` if `npm.ps1` is blocked by execution policy.)*
 4. Open [http://localhost:5173](http://localhost:5173) in your browser.
+
+#### How Frontend-to-Backend Execution Flows
+1. **Browser (`http://localhost:5173`)** loads `frontend/index.html` → `frontend/src/main.tsx` → `frontend/src/App.tsx`.
+2. Pages (`HomePage`, `QuizListPage`, `QuizAttemptPage`, `ResultsPage`, `CertificatePage`, `DashboardPage`, `Admin*`) call typed functions in `frontend/src/api/*` via `frontend/src/api/client.ts`.
+3. **Vite Dev Proxy (`frontend/vite.config.ts`)** forwards all `/api/*` requests from `:5173` to `http://localhost:8080`.
+4. **Spring Boot (`backend/src/main/java/com/app/quizsystem/`)** processes requests through `security/JwtAuthFilter` → `controller/*` → `service/*` → `repository/*` (PostgreSQL), `grading/*` (AI Sensei), `client/GeminiClient` (Gemini API), and `pdf/PdfGeneratorService` (PDFBox + ZXing QR).
+
+---
+
+### Method 2: Run All Services with Docker Compose
+
+1. Configure `backend/.env` with `GEMINI_API_KEY` and `GEMINI_API_MODEL=gemini-2.5-flash`.
+2. From the root `shinobi-trials/` directory:
+   ```powershell
+   docker compose up --build -d
+   docker compose ps
+   ```
+3. Access Frontend at [http://localhost:3000](http://localhost:3000), Backend at [http://localhost:8080](http://localhost:8080), and Swagger UI at [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html).
 
 ---
 
@@ -262,14 +248,15 @@ docker run --name shinobi-postgres \
 
 The database is version-controlled using **Flyway**:
 
-1. **`V1__init_schema.sql`**: Creates `users`, `quizzes`, `questions`, `submissions`, `submission_answers`, `certificates`, and `ai_grading_logs`.
-2. **`V2__seed_initial_data.sql`**: Seeds default admin and candidate users.
-3. **`V3__seed_naruto_quizzes.sql`**: Seeds initial static trial questions.
+1. **`V1__init_schema.sql`**: Creates `quizzes`, `questions`, `submissions`, and `submission_answers`.
+2. **`V2__create_certificates_and_logs.sql`**: Creates `certificates` and `ai_grading_logs`.
+3. **`V3__seed_initial_quizzes.sql`**: Seeds initial static trial quizzes and questions.
 4. **`V4__create_topics_table.sql`**: Creates `topics` table and adds `topic_id` foreign key to `quizzes`.
 5. **`V5__seed_topics.sql`**: Seeds 5 core curriculum topics.
-6. **`V6__seed_quizzes_all_topics.sql`**: Seeds quizzes across all 5 topics.
-7. **`V7__alter_questions_options_to_text.sql`**: Expands options column to text for long question formats.
-8. **`V8__create_question_generation_log_and_enhance_questions.sql`**:
+6. **`V6__create_users_table.sql`**: Creates `users` table and seeds default candidate/admin accounts.
+7. **`V7__add_user_fk_to_existing_tables.sql`**: Adds `user_id` foreign keys and attempt/expiry columns to `submissions` and `certificates`.
+8. **`V8__alter_questions_options_to_text.sql`**: Expands `questions.options` to `TEXT` for long question formats.
+9. **`V9__create_question_generation_log_and_enhance_questions.sql`**:
    - Creates `question_generation_logs` (`id`, `topic_slug`, `difficulty_rank`, `question_count`, `model_used`, `status`, `latency_ms`, `error_message`, `created_at`).
    - Adds `is_dynamic` (`BOOLEAN DEFAULT FALSE`) and `submission_id` (`BIGINT`) to `questions`.
 

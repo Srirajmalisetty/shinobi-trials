@@ -1,3 +1,9 @@
+/**
+ * Directory: frontend/src/context/
+ * Defines: SoundProvider & useSound() hook — global audio mute state, video-playing ducking, and SFX playback.
+ * Executes: Loads MP3 assets from assets/sounds/ and persists mute preference in localStorage.
+ * Used by: hooks/useSoundEffect.ts, SoundToggleButton.tsx, SceneVideoPlayer.tsx.
+ */
 import React, { createContext, useContext, useState, useRef, useEffect } from 'react';
 
 import clickAudio from '../assets/sounds/click.mp3';

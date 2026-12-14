@@ -28,9 +28,8 @@ export const LoginPage: React.FC = () => {
     try {
       await login({ username: identifier.trim(), password });
       navigate(from, { replace: true });
-    } catch (err: any) {
-      // Return clear, non-revealing error message
-      setError('Invalid credentials');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Invalid credentials');
     } finally {
       setLoading(false);
     }

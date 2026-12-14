@@ -18,6 +18,12 @@ import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
+/**
+ * Directory: backend/src/main/java/com/app/quizsystem/service/
+ * Defines: CertificateService — creates certificates on pass, enforces owner/admin access, and delegates PDF rendering.
+ * Calls: repository/CertificateRepository, pdf/PdfGeneratorService, model/{Certificate, Quiz, Submission}, dto/CertificateDTO.
+ * Called by: controller/CertificateController, service/{SubmissionService, AdminService}.
+ */
 @Service
 public class CertificateService {
 
@@ -67,6 +73,7 @@ public class CertificateService {
         Certificate cert = certificateRepository.findByCertificateCode(code)
                 .orElseThrow(() -> new ResourceNotFoundException("Certificate not found for code: " + code));
 
+        enforceCertificateAccess(cert, currentUserId, isAdmin);
         return CertificateDTO.fromEntity(cert);
     }
 
@@ -82,6 +89,13 @@ public class CertificateService {
         Certificate cert = certificateRepository.findByCertificateCode(code)
                 .orElseThrow(() -> new ResourceNotFoundException("Certificate not found for code: " + code));
 
+        enforceCertificateAccess(cert, currentUserId, isAdmin);
         return pdfGeneratorService.generateCertificatePdf(cert);
+    }
+
+    private void enforceCertificateAccess(Certificate cert, UUID currentUserId, boolean isAdmin) {
+        if (cert.getUserId() != null && !isAdmin && !cert.getUserId().equals(currentUserId)) {
+            throw new AccessDeniedException("Access denied: You do not own this shinobi certificate.");
+        }
     }
 }

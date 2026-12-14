@@ -1,3 +1,9 @@
+/**
+ * Directory: frontend/src/api/
+ * Defines: topicApi — curriculum topic and topic-quiz fetch helpers.
+ * Calls: api/client.ts -> backend TopicController (/api/topics, /api/topics/:slug, /api/topics/:slug/quizzes).
+ * Called by: HomePage.tsx, QuizListPage.tsx, AdminQuizBuilderPage.tsx.
+ */
 import { apiClient } from './client';
 import { Topic, Quiz } from '../types/quiz';
 

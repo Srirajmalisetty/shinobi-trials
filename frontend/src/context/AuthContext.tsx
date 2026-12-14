@@ -1,3 +1,9 @@
+/**
+ * Directory: frontend/src/context/
+ * Defines: AuthProvider & useAuth() hook — global JWT authentication state, login/register/logout actions, and admin role flag.
+ * Calls: api/authApi.ts (/api/auth/*) and utils/tokenStorage.ts (localStorage).
+ * Used by: App.tsx, Navbar.tsx, RequireAuth.tsx, AuthModal.tsx, LoginPage.tsx, RegisterPage.tsx, DashboardPage.tsx, QuizAttemptPage.tsx, QuizListPage.tsx, Admin* pages.
+ */
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { authApi, UserProfile, LoginPayload, RegisterPayload } from '../api/authApi';
 import { tokenStorage } from '../utils/tokenStorage';

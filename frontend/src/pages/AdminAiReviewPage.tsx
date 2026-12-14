@@ -10,7 +10,7 @@ export const AdminAiReviewPage: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [selectedReview, setSelectedReview] = useState<AiReview | null>(null);
 
-  const isAdmin = user?.role === 'ROLE_ADMIN';
+  const isAdmin = user?.role === 'ADMIN' || user?.role === 'ROLE_ADMIN';
 
 
   // Override modal / inline state

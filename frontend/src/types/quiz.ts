@@ -1,3 +1,8 @@
+/**
+ * Directory: frontend/src/types/
+ * Defines: Shared TypeScript domain interfaces mirroring backend DTOs (NinjaRank, QuestionType, Topic, Question, Quiz, SubmissionRequest/Response, Certificate, AiReview, AdminQuizCreate).
+ * Used by: frontend/src/api/*, frontend/src/pages/*, frontend/src/components/*.
+ */
 export type NinjaRank = 'D' | 'C' | 'B' | 'A' | 'S';
 
 export type QuestionType = 'MULTIPLE_CHOICE' | 'TRUE_FALSE' | 'SHORT_ANSWER';
@@ -52,6 +57,8 @@ export interface AnswerSubmission {
 
 export interface SubmissionRequest {
   quizId: number;
+  attemptId?: number;
+  userId?: string | number;
   studentName: string;
   studentEmail?: string;
   timeSpentSeconds: number;

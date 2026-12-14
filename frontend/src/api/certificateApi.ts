@@ -1,3 +1,9 @@
+/**
+ * Directory: frontend/src/api/
+ * Defines: certificateApi — certificate retrieval, public QR verification, and PDF download URL builder.
+ * Calls: api/client.ts -> backend CertificateController (/api/certificates/:code, /verify, /pdf).
+ * Called by: pages/CertificatePage.tsx.
+ */
 import { apiClient } from './client';
 import { Certificate } from '../types/quiz';
 

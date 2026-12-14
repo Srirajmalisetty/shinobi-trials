@@ -10,6 +10,12 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * Directory: backend/src/main/java/com/app/quizsystem/controller/
+ * Defines: TopicController (/api/topics) — REST endpoints for curriculum topics and topic-scoped quizzes.
+ * Calls: service/TopicService, dto/{TopicDTO, QuizDTO}.
+ * Called by: frontend/src/api/topicApi.ts.
+ */
 @RestController
 @RequestMapping("/api/topics")
 @CrossOrigin(origins = "*")

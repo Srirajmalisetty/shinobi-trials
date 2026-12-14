@@ -14,6 +14,12 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * Directory: backend/src/main/java/com/app/quizsystem/controller/
+ * Defines: AuthController (/api/auth) — REST endpoints for register, login, and current user (/me).
+ * Calls: service/AuthService, service/UserService, security/UserPrincipal, dto/{AuthResponseDTO, LoginRequestDTO, RegisterRequestDTO, UserDTO}.
+ * Called by: frontend/src/api/authApi.ts.
+ */
 @RestController
 @RequestMapping("/api/auth")
 @CrossOrigin(origins = "*")

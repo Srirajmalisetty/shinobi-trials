@@ -30,14 +30,14 @@ spring:
 gemini:
   api:
     key: ${GEMINI_API_KEY:}
-    model: ${GEMINI_API_MODEL:gemini-3.6-flash}
+    model: ${GEMINI_API_MODEL:gemini-2.5-flash}
     timeout-ms: 10000
 
 # AI Sensei Grading settings
 ai:
   grading:
     api-key: ${AI_GRADING_API_KEY:${GEMINI_API_KEY:}}
-    model: ${AI_GRADING_MODEL:gemini-3.6-flash}
+    model: ${AI_GRADING_MODEL:gemini-2.5-flash}
     timeout-ms: 8000
     fallback-matching: true
 

@@ -14,6 +14,12 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
 
+/**
+ * Directory: backend/src/main/java/com/app/quizsystem/security/
+ * Defines: SecurityConfig — stateless JWT security filter chain, route authorization rules, and CORS configuration.
+ * Calls: security/JwtAuthFilter.
+ * Executed by: Spring Security filter chain on every HTTP request to controller/*.
+ */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {

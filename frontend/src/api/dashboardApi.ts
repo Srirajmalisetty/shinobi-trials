@@ -1,15 +1,20 @@
+/**
+ * Directory: frontend/src/api/
+ * Defines: dashboardApi, DashboardStats, CertificateRecord.
+ * Calls: api/client.ts -> backend DashboardController (/api/dashboard/my, /api/dashboard/:username).
+ * Called by: pages/DashboardPage.tsx.
+ */
 import { apiClient } from './client';
 import { SubmissionResponse } from '../types/quiz';
 import { UserProfile } from './authApi';
 
 export interface CertificateRecord {
-  id: number;
   submissionId: number;
   certificateCode: string;
   studentName: string;
   quizTitle: string;
   topicName: string;
-  rank: string;
+  ninjaRank: string;
   scorePercentage: number;
   issuedAt: string;
   qrVerificationUrl: string;

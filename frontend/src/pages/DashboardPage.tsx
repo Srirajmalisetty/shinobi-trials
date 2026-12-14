@@ -1,3 +1,9 @@
+/**
+ * Directory: frontend/src/pages/
+ * Defines: DashboardPage — authenticated candidate profile, rank/XP summary, recent submissions, and earned certificates.
+ * Calls: api/dashboardApi.ts (getMyDashboard), context/AuthContext.tsx.
+ * Route: /dashboard (App.tsx).
+ */
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { dashboardApi, DashboardStats } from '../api/dashboardApi';
@@ -39,6 +45,11 @@ export const DashboardPage: React.FC = () => {
 
   return (
     <div className="flex flex-col min-h-screen py-10 max-w-7xl mx-auto px-4 lg:px-12 w-full space-y-10">
+      {error && (
+        <div className="p-4 rounded-xl bg-red-950/50 border border-red-500/40 text-red-200 text-sm">
+          {error}
+        </div>
+      )}
       {/* Shinobi Profile Header */}
       <div className="p-8 rounded-3xl bg-[#1a1a2e] border border-[#28283d] shadow-xl relative overflow-hidden">
         <div className="flex flex-col md:flex-row items-center md:items-start justify-between gap-8 relative z-10">
@@ -201,12 +212,12 @@ export const DashboardPage: React.FC = () => {
             <div className="space-y-4">
               {stats.certificates.map((cert) => (
                 <Link
-                  key={cert.id}
+                  key={cert.certificateCode}
                   to={`/certificates/${cert.certificateCode}`}
                   className="block p-5 rounded-2xl bg-gradient-to-b from-[#1c1c38] to-[#121226] border border-[#ffc93c]/40 hover:border-[#ffc93c] chakra-glow-gold transition group"
                 >
                   <div className="flex items-center justify-between text-xs text-amber-200 mb-2 font-mono">
-                    <span>{cert.rank}-RANK CERTIFIED</span>
+                    <span>{cert.ninjaRank}-RANK CERTIFIED</span>
                     <span>{cert.scorePercentage}%</span>
                   </div>
                   <h4 className="font-headline font-bold text-base text-white group-hover:text-tertiary transition">

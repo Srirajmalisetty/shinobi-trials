@@ -14,6 +14,12 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
+/**
+ * Directory: backend/src/main/java/com/app/quizsystem/controller/
+ * Defines: SubmissionController (/api/submissions) — REST endpoints for starting attempts, submitting answers, and viewing results.
+ * Calls: service/SubmissionService, security/UserPrincipal, dto/{QuizStartResponseDTO, SubmissionRequestDTO, SubmissionResponseDTO}.
+ * Called by: frontend/src/api/submissionApi.ts.
+ */
 @RestController
 @RequestMapping("/api/submissions")
 @CrossOrigin(origins = "*")

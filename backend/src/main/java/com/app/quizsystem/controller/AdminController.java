@@ -13,6 +13,12 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * Directory: backend/src/main/java/com/app/quizsystem/controller/
+ * Defines: AdminController (/api/admin) — Admin-only REST endpoints for creating quizzes and overriding AI Sensei grades.
+ * Calls: service/AdminService, dto/{AdminQuizCreateDTO, AdminOverrideDTO, AiReviewDTO, QuizDetailDTO}.
+ * Called by: frontend/src/api/adminApi.ts.
+ */
 @RestController
 @RequestMapping("/api/admin")
 @CrossOrigin(origins = "*")

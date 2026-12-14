@@ -13,6 +13,12 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
+/**
+ * Directory: backend/src/main/java/com/app/quizsystem/controller/
+ * Defines: CertificateController (/api/certificates) — REST endpoints for viewing, publicly verifying, and downloading PDF diplomas.
+ * Calls: service/CertificateService, security/UserPrincipal, dto/CertificateDTO.
+ * Called by: frontend/src/api/certificateApi.ts.
+ */
 @RestController
 @RequestMapping("/api/certificates")
 @CrossOrigin(origins = "*")

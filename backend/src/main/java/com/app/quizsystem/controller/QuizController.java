@@ -16,6 +16,12 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Directory: backend/src/main/java/com/app/quizsystem/controller/
+ * Defines: QuizController (/api/quizzes) — REST endpoints for listing quizzes, loading questions, and starting timed attempts.
+ * Calls: service/QuizService, service/SubmissionService, security/UserPrincipal, model/NinjaRank, dto/{QuizDTO, QuizDetailDTO, QuizStartResponseDTO}.
+ * Called by: frontend/src/api/quizApi.ts.
+ */
 @RestController
 @RequestMapping("/api/quizzes")
 @CrossOrigin(origins = "*")

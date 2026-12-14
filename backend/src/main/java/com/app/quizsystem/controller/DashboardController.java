@@ -12,6 +12,12 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
+/**
+ * Directory: backend/src/main/java/com/app/quizsystem/controller/
+ * Defines: DashboardController (/api/dashboard) — REST endpoints for user trial stats, submission history, and certificates.
+ * Calls: service/SubmissionService, security/UserPrincipal, dto/DashboardStatsDTO.
+ * Called by: frontend/src/api/dashboardApi.ts.
+ */
 @RestController
 @RequestMapping("/api/dashboard")
 @CrossOrigin(origins = "*")

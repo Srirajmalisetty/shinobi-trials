@@ -1,4 +1,10 @@
-import React, { useEffect, useState } from 'react';
+/**
+ * Directory: frontend/src/components/quiz/
+ * Defines: ChakraTimer — countdown timer HUD synced to server-issued expiresAt ISO timestamp (or initialSeconds fallback).
+ * Calls: Invokes onTimeUp() once when remaining seconds reach 0.
+ * Used by: pages/QuizAttemptPage.tsx.
+ */
+import React, { useEffect, useRef, useState } from 'react';
 
 interface ChakraTimerProps {
   initialSeconds?: number;
@@ -23,13 +29,20 @@ export const ChakraTimer: React.FC<ChakraTimerProps> = ({
 
   const [secondsLeft, setSecondsLeft] = useState<number>(calculateSecondsLeft);
   const totalSeconds = initialSeconds > 0 ? initialSeconds : 600;
+  const onTimeUpRef = useRef(onTimeUp);
+  const hasFiredRef = useRef(false);
 
   useEffect(() => {
-    // Immediate check
+    onTimeUpRef.current = onTimeUp;
+  }, [onTimeUp]);
+
+  useEffect(() => {
+    hasFiredRef.current = false;
     const current = calculateSecondsLeft();
     setSecondsLeft(current);
     if (current <= 0) {
-      onTimeUp();
+      hasFiredRef.current = true;
+      onTimeUpRef.current();
       return;
     }
 
@@ -37,14 +50,15 @@ export const ChakraTimer: React.FC<ChakraTimerProps> = ({
       const remaining = calculateSecondsLeft();
       setSecondsLeft(remaining);
 
-      if (remaining <= 0) {
+      if (remaining <= 0 && !hasFiredRef.current) {
+        hasFiredRef.current = true;
         clearInterval(interval);
-        onTimeUp();
+        onTimeUpRef.current();
       }
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [expiresAt, onTimeUp]);
+  }, [expiresAt]);
 
   const minutes = Math.floor(secondsLeft / 60);
   const seconds = secondsLeft % 60;

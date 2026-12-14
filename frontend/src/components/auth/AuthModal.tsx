@@ -24,9 +24,9 @@ export const AuthModal: React.FC = () => {
       } else {
         await register({ username, email, password });
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Auth failure:', err);
-      const msg = err.response?.data?.message || err.message || 'Chakra seal rejected. Please verify credentials.';
+      const msg = err instanceof Error ? err.message : 'Chakra seal rejected. Please verify credentials.';
       setError(msg);
     } finally {
       setLoading(false);

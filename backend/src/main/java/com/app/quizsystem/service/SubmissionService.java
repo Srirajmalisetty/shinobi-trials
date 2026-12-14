@@ -15,6 +15,13 @@ import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 
+/**
+ * Directory: backend/src/main/java/com/app/quizsystem/service/
+ * Defines: SubmissionService — manages timed quiz attempts, grades answers, awards XP/ranks, issues certificates, and builds dashboard stats.
+ * Calls: repository/{QuizRepository, QuestionRepository, SubmissionRepository, SubmissionAnswerRepository, CertificateRepository, UserRepository},
+ *        service/{UserService, GradingService, CertificateService}, grading/GradingResult, model/*, dto/*.
+ * Called by: controller/{SubmissionController, QuizController, DashboardController}.
+ */
 @Service
 public class SubmissionService {
 
@@ -116,6 +123,15 @@ public class SubmissionService {
             submission = submissionRepository.findById(request.getAttemptId())
                     .orElse(null);
             if (submission != null) {
+                if (!submission.getQuizId().equals(quiz.getId())) {
+                    throw new IllegalArgumentException("Attempt does not belong to this quiz.");
+                }
+                if (submission.getUserId() != null && (user == null || !submission.getUserId().equals(user.getId()))) {
+                    throw new AccessDeniedException("Access denied: Attempt belongs to another candidate.");
+                }
+                if ("COMPLETED".equals(submission.getStatus()) || "TIMED_OUT".equals(submission.getStatus())) {
+                    throw new IllegalArgumentException("This quiz attempt has already been submitted.");
+                }
                 // Server-side timer expiry validation (15 seconds grace period)
                 if (submission.getExpiresAt() != null && Instant.now().isAfter(submission.getExpiresAt().plusSeconds(15))) {
                     log.warn("Submission attempt {} exceeded server expiry timestamp {}", submission.getId(), submission.getExpiresAt());
@@ -146,12 +162,14 @@ public class SubmissionService {
                     .map(AnswerSubmissionDTO::getQuestionId)
                     .collect(Collectors.toList());
             questions = questionRepository.findAllById(questionIds);
+            boolean allBelongToQuiz = questions.size() == questionIds.stream().distinct().count()
+                    && questions.stream().allMatch(q -> quiz.getId().equals(q.getQuizId()));
+            if (!allBelongToQuiz) {
+                throw new IllegalArgumentException("Submission contains invalid or mismatched question IDs.");
+            }
         } else {
             questions = questionRepository.findByQuizIdOrderByOrderNumAsc(quiz.getId());
         }
-
-        Map<Long, Question> questionMap = questions.stream()
-                .collect(Collectors.toMap(Question::getId, q -> q));
 
         Map<Long, String> studentAnswers = new HashMap<>();
         if (request.getAnswers() != null) {
@@ -203,7 +221,8 @@ public class SubmissionService {
         }
 
         double percentage = totalPossible > 0 ? ((double) totalEarned / totalPossible) * 100.0 : 0.0;
-        boolean passed = percentage >= quiz.getPassingScore();
+        boolean timedOut = "TIMED_OUT".equals(submission.getStatus());
+        boolean passed = !timedOut && percentage >= quiz.getPassingScore();
 
         NinjaRank rankAwarded = passed ? quiz.getNinjaRank() : NinjaRank.D;
         int chakraEarned = passed ? quiz.getChakraReward() : (int) (quiz.getChakraReward() * 0.2);
@@ -299,7 +318,8 @@ public class SubmissionService {
         String quizTitle = quiz != null ? quiz.getTitle() : "Shinobi Trial";
         String topicName = (quiz != null && quiz.getTopic() != null) ? quiz.getTopic().getName() : "Shinobi Jutsu";
         Integer passingScore = quiz != null ? quiz.getPassingScore() : 70;
-        int chakraEarned = submission.getPassed() ? (quiz != null ? quiz.getChakraReward() : 200) : 40;
+        int baseReward = quiz != null ? quiz.getChakraReward() : 200;
+        int chakraEarned = submission.getPassed() ? baseReward : (int) (baseReward * 0.2);
 
         List<SubmissionAnswer> answers = submissionAnswerRepository.findBySubmissionId(submission.getId());
         List<AnswerResultDTO> answerResults = answers.stream().map(a -> {
@@ -315,6 +335,8 @@ public class SubmissionService {
                     .isCorrect(a.getIsCorrect())
                     .aiGraded(a.getAiGraded())
                     .aiExplanation(a.getAiExplanation())
+                    .adminOverridden(a.getAdminOverridden())
+                    .adminFeedback(a.getAdminFeedback())
                     .build();
         }).collect(Collectors.toList());
 

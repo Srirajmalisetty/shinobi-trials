@@ -17,9 +17,16 @@ import org.springframework.stereotype.Service;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
+import java.text.Normalizer;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 
+/**
+ * Directory: backend/src/main/java/com/app/quizsystem/pdf/
+ * Defines: PdfGeneratorService — renders landscape A4 Shinobi diploma PDFs via Apache PDFBox.
+ * Calls: util/QrCodeGenerator, model/Certificate.
+ * Called by: service/CertificateService.
+ */
 @Service
 public class PdfGeneratorService {
 
@@ -164,16 +171,24 @@ public class PdfGeneratorService {
     }
 
     private void drawCenteredText(PDPageContentStream cs, PDType1Font font, float fontSize, String text, float pageWidth, float y) throws Exception {
-        float textWidth = font.getStringWidth(text) / 1000 * fontSize;
+        String safe = toWinAnsi(text);
+        float textWidth = font.getStringWidth(safe) / 1000 * fontSize;
         float x = (pageWidth - textWidth) / 2f;
-        drawTextAt(cs, font, fontSize, text, x, y);
+        drawTextAt(cs, font, fontSize, safe, x, y);
     }
 
     private void drawTextAt(PDPageContentStream cs, PDType1Font font, float fontSize, String text, float x, float y) throws Exception {
         cs.beginText();
         cs.setFont(font, fontSize);
         cs.newLineAtOffset(x, y);
-        cs.showText(text);
+        cs.showText(toWinAnsi(text));
         cs.endText();
+    }
+
+    // Standard14 Helvetica only supports WinAnsiEncoding; strip macrons (ū, ō) and unsupported glyphs.
+    private String toWinAnsi(String text) {
+        if (text == null) return "";
+        String normalized = Normalizer.normalize(text, Normalizer.Form.NFD).replaceAll("\\p{M}+", "");
+        return normalized.replaceAll("[^\\x20-\\xFF]", "?");
     }
 }

@@ -1,3 +1,9 @@
+/**
+ * Directory: frontend/src/pages/
+ * Defines: QuizListPage — mission selection board with topic/rank filters, search, and candidate Chakra Ryo summary.
+ * Calls: api/topicApi.ts (getTopics), api/quizApi.ts (getQuizzes), components/quiz/{TopicFilterBar, QuizCard}, context/AuthContext.tsx.
+ * Route: /missions and /topics/:slug (App.tsx).
+ */
 import React, { useEffect, useState } from 'react';
 import { useSearchParams, useParams, useNavigate } from 'react-router-dom';
 import { topicApi } from '../api/topicApi';
@@ -31,8 +37,9 @@ export const QuizListPage: React.FC = () => {
       .catch((err) => console.error('Failed to load topics:', err));
   }, []);
 
-  // Fetch quizzes with filters
+  // Fetch quizzes with filters (wait for topics when a topic slug is active to avoid double-fetch)
   useEffect(() => {
+    if (selectedTopicSlug && topics.length === 0) return;
     setLoading(true);
     let topicId: number | undefined = undefined;
 
@@ -121,11 +128,11 @@ export const QuizListPage: React.FC = () => {
           </div>
           <div className="flex flex-col">
             <span className="font-label text-xs text-on-surface-variant uppercase tracking-wider">
-              {user ? `${user.displayName} (${user.ninjaRank}-Rank)` : 'Shinobi Candidate'}
+              {user ? `${user.username} (${user.ninjaRank}-Rank)` : 'Shinobi Candidate'}
             </span>
             {user ? (
               <span className="font-headline font-bold text-xl text-on-surface flex items-center gap-2">
-                {user.chakraRyo.toLocaleString()} <span className="font-label text-xs text-secondary font-bold">Ryo Earned</span>
+                {(user.chakraRyo ?? 0).toLocaleString()} <span className="font-label text-xs text-secondary font-bold">Ryo Earned</span>
               </span>
             ) : (
               <button

@@ -19,6 +19,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
 
+/**
+ * Directory: backend/src/main/java/com/app/quizsystem/service/
+ * Defines: AdminService — creates custom quizzes, lists AI-graded answers, and overrides grades with submission/certificate recalculation.
+ * Calls: repository/{QuizRepository, QuestionRepository, TopicRepository, SubmissionAnswerRepository, SubmissionRepository},
+ *        service/CertificateService, model/*, dto/*.
+ * Called by: controller/AdminController.
+ */
 @Service
 public class AdminService {
 
@@ -113,8 +120,9 @@ public class AdminService {
         SubmissionAnswer answer = submissionAnswerRepository.findById(answerId)
                 .orElseThrow(() -> new ResourceNotFoundException("Submission answer not found: " + answerId));
 
-        answer.setScoreAwarded(overrideDTO.getScoreAwarded());
-        answer.setIsCorrect(overrideDTO.getScoreAwarded() >= Math.ceil(answer.getMaxScore() * 0.7));
+        int clampedScore = Math.max(0, Math.min(answer.getMaxScore(), overrideDTO.getScoreAwarded()));
+        answer.setScoreAwarded(clampedScore);
+        answer.setIsCorrect(clampedScore >= Math.ceil(answer.getMaxScore() * 0.7));
         answer.setAdminOverridden(true);
         answer.setAdminFeedback(overrideDTO.getAdminFeedback());
         answer.setReviewedBy(overrideDTO.getReviewedBy() != null ? overrideDTO.getReviewedBy() : "Academy Admin");
@@ -133,6 +141,9 @@ public class AdminService {
             Quiz quiz = submission.getQuiz();
             boolean passed = quiz != null && percentage >= quiz.getPassingScore();
             submission.setPassed(passed);
+            if (passed) {
+                submission.setRankAwarded(quiz.getNinjaRank());
+            }
             submissionRepository.save(submission);
 
             if (passed && quiz != null) {

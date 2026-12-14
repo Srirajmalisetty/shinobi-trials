@@ -1,3 +1,9 @@
+/**
+ * Directory: frontend/src/api/
+ * Defines: authApi, UserProfile, LoginPayload, RegisterPayload, AuthResponse.
+ * Calls: api/client.ts -> backend AuthController (/api/auth/login, /api/auth/register, /api/auth/me).
+ * Called by: context/AuthContext.tsx.
+ */
 import { apiClient } from './client';
 import { tokenStorage } from '../utils/tokenStorage';
 

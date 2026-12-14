@@ -1,3 +1,9 @@
+/**
+ * Directory: frontend/src/api/
+ * Defines: submissionApi — submits exam answers for grading and fetches graded submission breakdowns.
+ * Calls: api/client.ts -> backend SubmissionController (/api/submissions, /api/submissions/:id).
+ * Called by: QuizAttemptPage.tsx, ResultsPage.tsx.
+ */
 import { apiClient } from './client';
 import { SubmissionRequest, SubmissionResponse } from '../types/quiz';
 

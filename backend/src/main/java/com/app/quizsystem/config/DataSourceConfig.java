@@ -11,6 +11,11 @@ import org.springframework.util.StringUtils;
 import javax.sql.DataSource;
 import java.net.URI;
 
+/**
+ * Directory: backend/src/main/java/com/app/quizsystem/config/
+ * Defines: DataSourceConfig — builds the primary HikariDataSource from DATABASE_URL or spring.datasource.* properties.
+ * Executed by: Spring Boot auto-configuration at startup before Flyway migrations (resources/db/migration/).
+ */
 @Configuration
 public class DataSourceConfig {
 
@@ -34,10 +39,12 @@ public class DataSourceConfig {
                 String host = uri.getHost();
                 int port = uri.getPort() == -1 ? 5432 : uri.getPort();
                 String path = uri.getPath();
-                url = "jdbc:postgresql://" + host + ":" + port + path;
+                String query = StringUtils.hasText(uri.getRawQuery()) ? "?" + uri.getRawQuery()
+                        : (host != null && host.endsWith(".render.com") ? "?sslmode=require" : "");
+                url = "jdbc:postgresql://" + host + ":" + port + path + query;
 
                 if (uri.getUserInfo() != null) {
-                    String[] userInfo = uri.getUserInfo().split(":");
+                    String[] userInfo = uri.getUserInfo().split(":", 2);
                     username = userInfo[0];
                     if (userInfo.length > 1) {
                         password = userInfo[1];

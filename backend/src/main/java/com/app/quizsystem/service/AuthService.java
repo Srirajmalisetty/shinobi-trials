@@ -12,6 +12,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Directory: backend/src/main/java/com/app/quizsystem/service/
+ * Defines: AuthService — handles candidate registration and login credential verification.
+ * Calls: repository/UserRepository, security/JwtTokenProvider, PasswordEncoder, model/User, dto/{AuthResponseDTO, UserDTO}.
+ * Called by: controller/AuthController.
+ */
 @Service
 public class AuthService {
 

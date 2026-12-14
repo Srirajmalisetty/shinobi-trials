@@ -1,3 +1,9 @@
+/**
+ * Directory: frontend/src/api/
+ * Defines: adminApi — admin quiz creation, AI grading review listing, and score override endpoints.
+ * Calls: api/client.ts -> backend AdminController (/api/admin/quizzes, /api/admin/reviews, /api/admin/reviews/:id/override).
+ * Called by: pages/AdminQuizBuilderPage.tsx, pages/AdminAiReviewPage.tsx.
+ */
 import { apiClient } from './client';
 import { AdminQuizCreate, AiReview, QuizDetail } from '../types/quiz';
 

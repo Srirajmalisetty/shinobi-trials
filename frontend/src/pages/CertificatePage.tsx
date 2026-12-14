@@ -1,5 +1,11 @@
+/**
+ * Directory: frontend/src/pages/
+ * Defines: CertificatePage — official diploma view, public QR verification view, and authenticated PDF download.
+ * Calls: api/certificateApi.ts (getCertificate, verifyCertificate, getPdfDownloadUrl), hooks/useSoundEffect.ts, utils/tokenStorage.ts.
+ * Route: /certificates/:code, /certificate/:code, and /certificates/:code/verify (App.tsx).
+ */
 import React, { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, useLocation, Link } from 'react-router-dom';
 import { certificateApi } from '../api/certificateApi';
 import { Certificate } from '../types/quiz';
 import { useSoundEffect } from '../hooks/useSoundEffect';
@@ -7,6 +13,8 @@ import { tokenStorage } from '../utils/tokenStorage';
 
 export const CertificatePage: React.FC = () => {
   const { code } = useParams<{ code: string }>();
+  const { pathname } = useLocation();
+  const isVerifyRoute = pathname.endsWith('/verify');
   const { playSound } = useSoundEffect();
   const [cert, setCert] = useState<Certificate | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -16,7 +24,11 @@ export const CertificatePage: React.FC = () => {
   useEffect(() => {
     if (!code) return;
     setLoading(true);
-    certificateApi.getCertificate(code)
+    const fetchCert = isVerifyRoute
+      ? certificateApi.verifyCertificate(code)
+      : certificateApi.getCertificate(code);
+
+    fetchCert
       .then((data) => {
         setCert(data);
         setLoading(false);
@@ -28,7 +40,7 @@ export const CertificatePage: React.FC = () => {
         setError('Official shinobi diploma not found or invalid registry code.');
         setLoading(false);
       });
-  }, [code]);
+  }, [code, isVerifyRoute]);
 
   if (loading) {
     return (

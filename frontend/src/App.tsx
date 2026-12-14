@@ -1,3 +1,9 @@
+/**
+ * Directory: frontend/src/
+ * Defines: App — root component configuring AuthProvider, SoundProvider, global layout (Navbar, Footer, AuthModal, ClickEffectOverlay), and React Router routes.
+ * Executes: Routes public, authenticated (RequireAuth), and admin pages under frontend/src/pages/.
+ * Rendered by: frontend/src/main.tsx.
+ */
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
@@ -74,14 +80,6 @@ export const App: React.FC = () => {
                   }
                 />
                 <Route
-                  path="/results/:id"
-                  element={
-                    <RequireAuth>
-                      <ResultsPage />
-                    </RequireAuth>
-                  }
-                />
-                <Route
                   path="/certificate/:code"
                   element={
                     <RequireAuth>
@@ -123,6 +121,7 @@ export const App: React.FC = () => {
                     </RequireAuth>
                   }
                 />
+                <Route path="*" element={<HomePage />} />
               </Routes>
             </main>
             <Footer />
