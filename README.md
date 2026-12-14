@@ -2,6 +2,15 @@
 
 > Official Leaf Academy Examination and Certification Platform themed in a high-contrast Anime / Naruto aesthetic (Burnt Orange `#FF6B1A`, Void Navy `#111125`/`#1A1A2E`, Leaf Green `#7ED99E`, Village Gold `#FFC93C`).
 
+## 🌐 Live Deployment
+
+| Layer | Platform | URL / Identifier |
+|---|---|---|
+| **Frontend** | Vercel | [https://shinobi-trials.vercel.app/](https://shinobi-trials.vercel.app/) |
+| **Backend API** | Render | [https://shinobi-trials-backend.onrender.com](https://shinobi-trials-backend.onrender.com) |
+| **Swagger UI** | Render | [https://shinobi-trials-backend.onrender.com/swagger-ui.html](https://shinobi-trials-backend.onrender.com/swagger-ui.html) |
+| **PostgreSQL DB** | Render | `dpg-dcfn9it6e07s73dd37jg-a` |
+
 ---
 
 ## 📜 Project Description
